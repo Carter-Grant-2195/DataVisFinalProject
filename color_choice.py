@@ -1,6 +1,6 @@
 """Picks colors for pie chart slices using the Colorgorical method (Gramazio et al. 2017).
 
-Main function (this is what run.py should call):
+Main function (used by color_location.py, chart.py and app.py):
     choose_colors(n_colors, ...)  ->  ["#1f77b4", "#cbe013", ...]
 
 How it works:
@@ -93,10 +93,12 @@ def lab_to_lch(lab):
 # ---------------------------------------------------------------------------
 # The two scores
 # ---------------------------------------------------------------------------
-def ciede2000(lab1, lab2):
+def ciede2000(lab1, lab2, kL=1.0, kC=1.0, kH=1.0):
     """Returns how different two colors look (about 2 = barely noticeable, 10+ = clearly different)."""
     # Standard CIEDE2000 formula (Sharma et al. 2005). It's long, but you shouldn't need
-    # to change it -- test_color_choice.py checks it against published values.
+    # to change it (it matches the published test values in that paper).
+    # kL, kC, kH are the standard correction weights for lightness, chroma and hue
+    # (1 = standard formula; color_location.py uses the Li et al. 2023 values).
     L1, a1, b1 = split_lab(lab1)
     L2, a2, b2 = split_lab(lab2)
 
@@ -125,9 +127,9 @@ def ciede2000(lab1, lab2):
     # weighting terms
     T = (1 - 0.17 * np.cos(np.radians(avg_h - 30)) + 0.24 * np.cos(np.radians(2 * avg_h))
          + 0.32 * np.cos(np.radians(3 * avg_h + 6)) - 0.20 * np.cos(np.radians(4 * avg_h - 63)))
-    S_L = 1 + 0.015 * (avg_L - 50) ** 2 / np.sqrt(20 + (avg_L - 50) ** 2)
-    S_C = 1 + 0.045 * avg_C
-    S_H = 1 + 0.015 * avg_C * T
+    S_L = kL * (1 + 0.015 * (avg_L - 50) ** 2 / np.sqrt(20 + (avg_L - 50) ** 2))
+    S_C = kC * (1 + 0.045 * avg_C)
+    S_H = kH * (1 + 0.015 * avg_C * T)
     rotation = 30 * np.exp(-((avg_h - 275) / 25) ** 2)
     R_T = -np.sin(np.radians(2 * rotation)) * 2 * np.sqrt(avg_C ** 7 / (avg_C ** 7 + 25 ** 7))
 

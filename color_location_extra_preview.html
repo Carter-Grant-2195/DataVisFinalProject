@@ -1,0 +1,325 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Color location preview: 8 colors picked, 6 used</title>
+<style>
+ body { font-family: system-ui, sans-serif; margin: 24px; background: #fff; color: #222; }
+ section { border-bottom: 1px solid #ddd; padding: 12px 0; }
+ h2 { font-size: 16px; margin: 0 0 8px; }
+ .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+ .sw { text-align: center; font-size: 12px; }
+ .chip { width: 56px; height: 40px; border-radius: 4px; border: 1px solid #0002; }
+ .sw.dropped { opacity: .4; }
+ .stats { font-size: 13px; color: #555; }
+ section { padding: 14px 0; }
+ h3 { font-size: 12px; margin: 0 0 6px; font-weight: 600; min-height: 30px; }
+ .pies { display: flex; gap: 12px; flex-wrap: wrap; }
+ .card { border: 1px solid #e3e3e3; border-radius: 8px; padding: 10px; width: 172px; text-align: center; }
+ .card p { font-size: 12px; margin: 6px 0 0; color: #444; }
+ .muted { color: #888; }
+</style></head><body>
+<h1>Color location preview: 8 colors picked, 6 used</h1>
+<p>Same sample palettes as color_preview.html, placed around a 6-slice pie
+(slices: 17%, 17%, 17%, 17%, 17%, 17%, clockwise from 12 o'clock, no borders between slices). Each palette has 8 colors for 6 slices: the 2 most similar are dropped first (shown faded), and the initial pie uses the first 6 in the order picked.
+For each palette: the order the colors were picked, step 1 (graph matching, before the genetic
+algorithm), and step 2 (genetic algorithm) at each harmony weight.</p>
+<p>Min touching &Delta;E = the two most similar <em>touching</em> slices (paper's CIEDE2000 weights;
+higher = easier to tell apart). Step 1 maximizes it, and step 2 never lowers it.
+Mean harmony = Ou &amp; Luo score averaged over touching slices (higher = more harmonious).
+&#9733; marks the step-2 pie(s) with the highest mean harmony.</p>
+
+        <section>
+          <h2>Tableau-10 (reference)</h2>
+          <div class="swatches"><div class="sw dropped"><div class="chip" style="background:#1f77b4"></div><code>#1f77b4</code><br>blue<br><em>dropped</em></div><div class="sw"><div class="chip" style="background:#ff7f0e"></div><code>#ff7f0e</code><br>orange</div><div class="sw"><div class="chip" style="background:#2ca02c"></div><code>#2ca02c</code><br>green</div><div class="sw"><div class="chip" style="background:#d62728"></div><code>#d62728</code><br>red</div><div class="sw dropped"><div class="chip" style="background:#9467bd"></div><code>#9467bd</code><br>violet<br><em>dropped</em></div><div class="sw"><div class="chip" style="background:#8c564b"></div><code>#8c564b</code><br>brown</div><div class="sw"><div class="chip" style="background:#e377c2"></div><code>#e377c2</code><br>pink</div><div class="sw"><div class="chip" style="background:#7f7f7f"></div><code>#7f7f7f</code><br>gray</div></div>
+          <p class="stats">min &Delta;E: <b>16.2</b> &middot;
+   mean &Delta;E: <b>38.19</b> &middot;
+   mean pair preference: <b>0.33</b></p>
+          <div class="pies">
+      <div class="card">
+        <h3>Initial (order picked)</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#1f77b4"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#ff7f0e"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#2ca02c"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#d62728"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#9467bd"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#8c564b"/></svg>
+        <p>min touching &Delta;E <b>13.2</b><br>mean harmony <b>-0.667</b></p>
+      </div>
+      <div class="card">
+        <h3>Step 1 (before step 2)</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#ff7f0e"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#d62728"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#e377c2"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#8c564b"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#2ca02c"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#7f7f7f"/></svg>
+        <p>min touching &Delta;E <b>27.0</b><br>mean harmony <b>-0.536</b><br><span class="muted">0.00 s</span></p>
+      </div>
+      <div class="card">
+        <h3>Step 2, harmony weight 0</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#e377c2"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#d62728"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#ff7f0e"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#8c564b"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#2ca02c"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#7f7f7f"/></svg>
+        <p>min touching &Delta;E <b>27.0</b><br>mean harmony <b>-0.528</b><br><span class="muted">0.28 s</span> &#9733;</p>
+      </div>
+      <div class="card">
+        <h3>Step 2, harmony weight 5</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#e377c2"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#d62728"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#ff7f0e"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#8c564b"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#2ca02c"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#7f7f7f"/></svg>
+        <p>min touching &Delta;E <b>27.0</b><br>mean harmony <b>-0.528</b><br><span class="muted">0.31 s</span> &#9733;</p>
+      </div>
+      <div class="card">
+        <h3>Step 2, harmony weight 10</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#e377c2"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#d62728"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#ff7f0e"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#8c564b"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#2ca02c"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#7f7f7f"/></svg>
+        <p>min touching &Delta;E <b>27.0</b><br>mean harmony <b>-0.528</b><br><span class="muted">0.28 s</span> &#9733;</p>
+      </div></div>
+        </section>
+        <section>
+          <h2>Default weights, random_seed=0</h2>
+          <div class="swatches"><div class="sw"><div class="chip" style="background:#d1b39a"></div><code>#d1b39a</code><br>tan</div><div class="sw"><div class="chip" style="background:#280abf"></div><code>#280abf</code><br>indigo</div><div class="sw"><div class="chip" style="background:#3293f7"></div><code>#3293f7</code><br>sky blue</div><div class="sw"><div class="chip" style="background:#383e21"></div><code>#383e21</code><br>dark olive</div><div class="sw dropped"><div class="chip" style="background:#2febeb"></div><code>#2febeb</code><br>cyan<br><em>dropped</em></div><div class="sw dropped"><div class="chip" style="background:#fc5aec"></div><code>#fc5aec</code><br>pink<br><em>dropped</em></div><div class="sw"><div class="chip" style="background:#a60d23"></div><code>#a60d23</code><br>dark red</div><div class="sw"><div class="chip" style="background:#88ed27"></div><code>#88ed27</code><br>lime</div></div>
+          <p class="stats">min &Delta;E: <b>34.68</b> &middot;
+   mean &Delta;E: <b>53.95</b> &middot;
+   mean pair preference: <b>0.41</b></p>
+          <div class="pies">
+      <div class="card">
+        <h3>Initial (order picked)</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#d1b39a"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#280abf"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#3293f7"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#383e21"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#2febeb"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#fc5aec"/></svg>
+        <p>min touching &Delta;E <b>24.5</b><br>mean harmony <b>-0.291</b></p>
+      </div>
+      <div class="card">
+        <h3>Step 1 (before step 2)</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#d1b39a"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#280abf"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#3293f7"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#383e21"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#88ed27"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#a60d23"/></svg>
+        <p>min touching &Delta;E <b>49.9</b><br>mean harmony <b>-0.442</b><br><span class="muted">0.00 s</span></p>
+      </div>
+      <div class="card">
+        <h3>Step 2, harmony weight 0</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#d1b39a"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#280abf"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#3293f7"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#383e21"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#88ed27"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#a60d23"/></svg>
+        <p>min touching &Delta;E <b>49.9</b><br>mean harmony <b>-0.442</b><br><span class="muted">0.27 s</span></p>
+      </div>
+      <div class="card">
+        <h3>Step 2, harmony weight 5</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#88ed27"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#280abf"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#3293f7"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#383e21"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#d1b39a"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#a60d23"/></svg>
+        <p>min touching &Delta;E <b>49.9</b><br>mean harmony <b>-0.350</b><br><span class="muted">0.27 s</span> &#9733;</p>
+      </div>
+      <div class="card">
+        <h3>Step 2, harmony weight 10</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#88ed27"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#280abf"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#3293f7"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#383e21"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#d1b39a"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#a60d23"/></svg>
+        <p>min touching &Delta;E <b>49.9</b><br>mean harmony <b>-0.350</b><br><span class="muted">0.28 s</span> &#9733;</p>
+      </div></div>
+        </section>
+        <section>
+          <h2>Default weights, random_seed=1</h2>
+          <div class="swatches"><div class="sw"><div class="chip" style="background:#b47715"></div><code>#b47715</code><br>light brown</div><div class="sw"><div class="chip" style="background:#03f622"></div><code>#03f622</code><br>bright green</div><div class="sw"><div class="chip" style="background:#094520"></div><code>#094520</code><br>dark green</div><div class="sw"><div class="chip" style="background:#33c7f4"></div><code>#33c7f4</code><br>light blue</div><div class="sw"><div class="chip" style="background:#700067"></div><code>#700067</code><br>purple</div><div class="sw dropped"><div class="chip" style="background:#fbaee9"></div><code>#fbaee9</code><br>pink<br><em>dropped</em></div><div class="sw"><div class="chip" style="background:#025787"></div><code>#025787</code><br>blue</div><div class="sw dropped"><div class="chip" style="background:#12a383"></div><code>#12a383</code><br>teal<br><em>dropped</em></div></div>
+          <p class="stats">min &Delta;E: <b>29.05</b> &middot;
+   mean &Delta;E: <b>53.08</b> &middot;
+   mean pair preference: <b>0.43</b></p>
+          <div class="pies">
+      <div class="card">
+        <h3>Initial (order picked)</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#b47715"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#03f622"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#094520"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#33c7f4"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#700067"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#fbaee9"/></svg>
+        <p>min touching &Delta;E <b>33.1</b><br>mean harmony <b>-0.207</b></p>
+      </div>
+      <div class="card">
+        <h3>Step 1 (before step 2)</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#b47715"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#094520"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#03f622"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#025787"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#33c7f4"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#700067"/></svg>
+        <p>min touching &Delta;E <b>42.3</b><br>mean harmony <b>-0.290</b><br><span class="muted">0.00 s</span></p>
+      </div>
+      <div class="card">
+        <h3>Step 2, harmony weight 0</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#33c7f4"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#025787"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#03f622"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#700067"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#b47715"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#094520"/></svg>
+        <p>min touching &Delta;E <b>42.3</b><br>mean harmony <b>-0.287</b><br><span class="muted">0.27 s</span> &#9733;</p>
+      </div>
+      <div class="card">
+        <h3>Step 2, harmony weight 5</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#33c7f4"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#025787"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#03f622"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#700067"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#b47715"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#094520"/></svg>
+        <p>min touching &Delta;E <b>42.3</b><br>mean harmony <b>-0.287</b><br><span class="muted">0.28 s</span> &#9733;</p>
+      </div>
+      <div class="card">
+        <h3>Step 2, harmony weight 10</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#33c7f4"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#025787"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#03f622"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#700067"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#b47715"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#094520"/></svg>
+        <p>min touching &Delta;E <b>42.3</b><br>mean harmony <b>-0.287</b><br><span class="muted">0.28 s</span> &#9733;</p>
+      </div></div>
+        </section>
+        <section>
+          <h2>Default weights, random_seed=2</h2>
+          <div class="swatches"><div class="sw"><div class="chip" style="background:#9abed0"></div><code>#9abed0</code><br>light blue</div><div class="sw"><div class="chip" style="background:#153d66"></div><code>#153d66</code><br>blue</div><div class="sw"><div class="chip" style="background:#176e0c"></div><code>#176e0c</code><br>olive</div><div class="sw"><div class="chip" style="background:#02f560"></div><code>#02f560</code><br>bright green</div><div class="sw"><div class="chip" style="background:#ff2540"></div><code>#ff2540</code><br>red</div><div class="sw dropped"><div class="chip" style="background:#febb03"></div><code>#febb03</code><br>gold<br><em>dropped</em></div><div class="sw dropped"><div class="chip" style="background:#563307"></div><code>#563307</code><br>dark brown<br><em>dropped</em></div><div class="sw"><div class="chip" style="background:#257577"></div><code>#257577</code><br>teal</div></div>
+          <p class="stats">min &Delta;E: <b>26.28</b> &middot;
+   mean &Delta;E: <b>49.15</b> &middot;
+   mean pair preference: <b>0.41</b></p>
+          <div class="pies">
+      <div class="card">
+        <h3>Initial (order picked)</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#9abed0"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#153d66"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#176e0c"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#02f560"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#ff2540"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#febb03"/></svg>
+        <p>min touching &Delta;E <b>23.6</b><br>mean harmony <b>-0.006</b></p>
+      </div>
+      <div class="card">
+        <h3>Step 1 (before step 2)</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#9abed0"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#153d66"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#ff2540"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#176e0c"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#02f560"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#257577"/></svg>
+        <p>min touching &Delta;E <b>29.3</b><br>mean harmony <b>-0.039</b><br><span class="muted">0.00 s</span></p>
+      </div>
+      <div class="card">
+        <h3>Step 2, harmony weight 0</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#9abed0"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#176e0c"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#ff2540"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#153d66"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#02f560"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#257577"/></svg>
+        <p>min touching &Delta;E <b>29.3</b><br>mean harmony <b>-0.193</b><br><span class="muted">0.28 s</span></p>
+      </div>
+      <div class="card">
+        <h3>Step 2, harmony weight 5</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#9abed0"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#153d66"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#ff2540"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#176e0c"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#02f560"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#257577"/></svg>
+        <p>min touching &Delta;E <b>29.3</b><br>mean harmony <b>-0.039</b><br><span class="muted">0.27 s</span> &#9733;</p>
+      </div>
+      <div class="card">
+        <h3>Step 2, harmony weight 10</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#9abed0"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#153d66"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#ff2540"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#176e0c"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#02f560"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#257577"/></svg>
+        <p>min touching &Delta;E <b>29.3</b><br>mean harmony <b>-0.039</b><br><span class="muted">0.27 s</span> &#9733;</p>
+      </div></div>
+        </section>
+        <section>
+          <h2>Default weights, random_seed=3</h2>
+          <div class="swatches"><div class="sw"><div class="chip" style="background:#82cd14"></div><code>#82cd14</code><br>lime</div><div class="sw"><div class="chip" style="background:#280abf"></div><code>#280abf</code><br>indigo</div><div class="sw"><div class="chip" style="background:#59c3fe"></div><code>#59c3fe</code><br>sky blue</div><div class="sw"><div class="chip" style="background:#363e29"></div><code>#363e29</code><br>dark olive</div><div class="sw dropped"><div class="chip" style="background:#f781df"></div><code>#f781df</code><br>pink<br><em>dropped</em></div><div class="sw"><div class="chip" style="background:#037399"></div><code>#037399</code><br>dark teal</div><div class="sw"><div class="chip" style="background:#f77b01"></div><code>#f77b01</code><br>orange</div><div class="sw dropped"><div class="chip" style="background:#a50e2b"></div><code>#a50e2b</code><br>dark red<br><em>dropped</em></div></div>
+          <p class="stats">min &Delta;E: <b>26.58</b> &middot;
+   mean &Delta;E: <b>53.55</b> &middot;
+   mean pair preference: <b>0.4</b></p>
+          <div class="pies">
+      <div class="card">
+        <h3>Initial (order picked)</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#82cd14"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#280abf"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#59c3fe"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#363e29"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#f781df"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#037399"/></svg>
+        <p>min touching &Delta;E <b>36.3</b><br>mean harmony <b>-0.321</b></p>
+      </div>
+      <div class="card">
+        <h3>Step 1 (before step 2)</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#82cd14"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#280abf"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#f77b01"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#363e29"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#59c3fe"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#037399"/></svg>
+        <p>min touching &Delta;E <b>40.7</b><br>mean harmony <b>-0.198</b><br><span class="muted">0.00 s</span></p>
+      </div>
+      <div class="card">
+        <h3>Step 2, harmony weight 0</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#037399"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#82cd14"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#280abf"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#f77b01"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#363e29"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#59c3fe"/></svg>
+        <p>min touching &Delta;E <b>40.7</b><br>mean harmony <b>-0.198</b><br><span class="muted">0.28 s</span> &#9733;</p>
+      </div>
+      <div class="card">
+        <h3>Step 2, harmony weight 5</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#037399"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#82cd14"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#280abf"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#f77b01"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#363e29"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#59c3fe"/></svg>
+        <p>min touching &Delta;E <b>40.7</b><br>mean harmony <b>-0.198</b><br><span class="muted">0.28 s</span> &#9733;</p>
+      </div>
+      <div class="card">
+        <h3>Step 2, harmony weight 10</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#037399"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#82cd14"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#280abf"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#f77b01"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#363e29"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#59c3fe"/></svg>
+        <p>min touching &Delta;E <b>40.7</b><br>mean harmony <b>-0.198</b><br><span class="muted">0.28 s</span> &#9733;</p>
+      </div></div>
+        </section>
+        <section>
+          <h2>Default weights, random_seed=4</h2>
+          <div class="swatches"><div class="sw"><div class="chip" style="background:#64c115"></div><code>#64c115</code><br>green</div><div class="sw"><div class="chip" style="background:#3b04b6"></div><code>#3b04b6</code><br>indigo</div><div class="sw dropped"><div class="chip" style="background:#6dc0fe"></div><code>#6dc0fe</code><br>sky blue<br><em>dropped</em></div><div class="sw"><div class="chip" style="background:#363e29"></div><code>#363e29</code><br>dark olive</div><div class="sw"><div class="chip" style="background:#ff7bdf"></div><code>#ff7bdf</code><br>pink</div><div class="sw dropped"><div class="chip" style="background:#f77b01"></div><code>#f77b01</code><br>orange<br><em>dropped</em></div><div class="sw"><div class="chip" style="background:#037399"></div><code>#037399</code><br>dark teal</div><div class="sw"><div class="chip" style="background:#38ecd8"></div><code>#38ecd8</code><br>cyan</div></div>
+          <p class="stats">min &Delta;E: <b>26.64</b> &middot;
+   mean &Delta;E: <b>52.81</b> &middot;
+   mean pair preference: <b>0.43</b></p>
+          <div class="pies">
+      <div class="card">
+        <h3>Initial (order picked)</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#64c115"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#3b04b6"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#6dc0fe"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#363e29"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#ff7bdf"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#f77b01"/></svg>
+        <p>min touching &Delta;E <b>13.8</b><br>mean harmony <b>-0.429</b></p>
+      </div>
+      <div class="card">
+        <h3>Step 1 (before step 2)</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#64c115"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#3b04b6"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#ff7bdf"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#363e29"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#38ecd8"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#037399"/></svg>
+        <p>min touching &Delta;E <b>40.1</b><br>mean harmony <b>-0.297</b><br><span class="muted">0.00 s</span></p>
+      </div>
+      <div class="card">
+        <h3>Step 2, harmony weight 0</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#64c115"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#3b04b6"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#ff7bdf"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#363e29"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#38ecd8"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#037399"/></svg>
+        <p>min touching &Delta;E <b>40.1</b><br>mean harmony <b>-0.297</b><br><span class="muted">0.28 s</span> &#9733;</p>
+      </div>
+      <div class="card">
+        <h3>Step 2, harmony weight 5</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#64c115"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#3b04b6"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#ff7bdf"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#363e29"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#38ecd8"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#037399"/></svg>
+        <p>min touching &Delta;E <b>40.1</b><br>mean harmony <b>-0.297</b><br><span class="muted">0.28 s</span> &#9733;</p>
+      </div>
+      <div class="card">
+        <h3>Step 2, harmony weight 10</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#64c115"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#3b04b6"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#ff7bdf"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#363e29"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#38ecd8"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#037399"/></svg>
+        <p>min touching &Delta;E <b>40.1</b><br>mean harmony <b>-0.297</b><br><span class="muted">0.28 s</span> &#9733;</p>
+      </div></div>
+        </section>
+        <section>
+          <h2>Seed #1f77b4, distance only</h2>
+          <div class="swatches"><div class="sw"><div class="chip" style="background:#1f77b4"></div><code>#1f77b4</code><br>blue</div><div class="sw"><div class="chip" style="background:#cbe013"></div><code>#cbe013</code><br>yellow</div><div class="sw dropped"><div class="chip" style="background:#324f01"></div><code>#324f01</code><br>dark olive<br><em>dropped</em></div><div class="sw"><div class="chip" style="background:#fb3302"></div><code>#fb3302</code><br>red</div><div class="sw"><div class="chip" style="background:#700e57"></div><code>#700e57</code><br>dark purple</div><div class="sw"><div class="chip" style="background:#fb77fa"></div><code>#fb77fa</code><br>pink</div><div class="sw dropped"><div class="chip" style="background:#2febeb"></div><code>#2febeb</code><br>cyan<br><em>dropped</em></div><div class="sw"><div class="chip" style="background:#f4ccbe"></div><code>#f4ccbe</code><br>light pink</div></div>
+          <p class="stats">min &Delta;E: <b>32.44</b> &middot;
+   mean &Delta;E: <b>54.0</b> &middot;
+   mean pair preference: <b>0.39</b></p>
+          <div class="pies">
+      <div class="card">
+        <h3>Initial (order picked)</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#1f77b4"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#cbe013"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#324f01"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#fb3302"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#700e57"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#fb77fa"/></svg>
+        <p>min touching &Delta;E <b>32.1</b><br>mean harmony <b>-0.331</b></p>
+      </div>
+      <div class="card">
+        <h3>Step 1 (before step 2)</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#1f77b4"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#cbe013"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#fb3302"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#f4ccbe"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#700e57"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#fb77fa"/></svg>
+        <p>min touching &Delta;E <b>32.1</b><br>mean harmony <b>-0.197</b><br><span class="muted">0.00 s</span></p>
+      </div>
+      <div class="card">
+        <h3>Step 2, harmony weight 0</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#cbe013"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#1f77b4"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#fb77fa"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#700e57"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#f4ccbe"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#fb3302"/></svg>
+        <p>min touching &Delta;E <b>32.1</b><br>mean harmony <b>-0.197</b><br><span class="muted">0.28 s</span> &#9733;</p>
+      </div>
+      <div class="card">
+        <h3>Step 2, harmony weight 5</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#cbe013"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#1f77b4"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#fb77fa"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#700e57"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#f4ccbe"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#fb3302"/></svg>
+        <p>min touching &Delta;E <b>32.1</b><br>mean harmony <b>-0.197</b><br><span class="muted">0.33 s</span> &#9733;</p>
+      </div>
+      <div class="card">
+        <h3>Step 2, harmony weight 10</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#cbe013"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#1f77b4"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#fb77fa"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#700e57"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#f4ccbe"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#fb3302"/></svg>
+        <p>min touching &Delta;E <b>32.1</b><br>mean harmony <b>-0.197</b><br><span class="muted">0.28 s</span> &#9733;</p>
+      </div></div>
+        </section>
+        <section>
+          <h2>Seed #1f77b4, preference only</h2>
+          <div class="swatches"><div class="sw"><div class="chip" style="background:#1f77b4"></div><code>#1f77b4</code><br>blue</div><div class="sw dropped"><div class="chip" style="background:#82d0fa"></div><code>#82d0fa</code><br>light blue<br><em>dropped</em></div><div class="sw"><div class="chip" style="background:#153d66"></div><code>#153d66</code><br>blue</div><div class="sw"><div class="chip" style="background:#8be0ff"></div><code>#8be0ff</code><br>light blue</div><div class="sw"><div class="chip" style="background:#025787"></div><code>#025787</code><br>blue</div><div class="sw"><div class="chip" style="background:#68c2f5"></div><code>#68c2f5</code><br>sky blue</div><div class="sw dropped"><div class="chip" style="background:#037399"></div><code>#037399</code><br>dark teal<br><em>dropped</em></div><div class="sw"><div class="chip" style="background:#71d2fa"></div><code>#71d2fa</code><br>light blue</div></div>
+          <p class="stats">min &Delta;E: <b>2.7</b> &middot;
+   mean &Delta;E: <b>25.99</b> &middot;
+   mean pair preference: <b>0.73</b></p>
+          <div class="pies">
+      <div class="card">
+        <h3>Initial (order picked)</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#1f77b4"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#82d0fa"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#153d66"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#8be0ff"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#025787"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#68c2f5"/></svg>
+        <p>min touching &Delta;E <b>35.7</b><br>mean harmony <b>0.614</b></p>
+      </div>
+      <div class="card">
+        <h3>Step 1 (before step 2)</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#1f77b4"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#8be0ff"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#153d66"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#68c2f5"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#025787"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#71d2fa"/></svg>
+        <p>min touching &Delta;E <b>41.0</b><br>mean harmony <b>0.575</b><br><span class="muted">0.00 s</span></p>
+      </div>
+      <div class="card">
+        <h3>Step 2, harmony weight 0</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#1f77b4"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#71d2fa"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#153d66"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#68c2f5"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#025787"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#8be0ff"/></svg>
+        <p>min touching &Delta;E <b>41.0</b><br>mean harmony <b>0.574</b><br><span class="muted">0.28 s</span> &#9733;</p>
+      </div>
+      <div class="card">
+        <h3>Step 2, harmony weight 5</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#1f77b4"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#71d2fa"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#153d66"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#68c2f5"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#025787"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#8be0ff"/></svg>
+        <p>min touching &Delta;E <b>41.0</b><br>mean harmony <b>0.574</b><br><span class="muted">0.28 s</span> &#9733;</p>
+      </div>
+      <div class="card">
+        <h3>Step 2, harmony weight 10</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#1f77b4"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#71d2fa"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#153d66"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#68c2f5"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#025787"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#8be0ff"/></svg>
+        <p>min touching &Delta;E <b>41.0</b><br>mean harmony <b>0.574</b><br><span class="muted">0.28 s</span> &#9733;</p>
+      </div></div>
+        </section>
+        <section>
+          <h2>Seed #1f77b4, equal weights</h2>
+          <div class="swatches"><div class="sw"><div class="chip" style="background:#1f77b4"></div><code>#1f77b4</code><br>blue</div><div class="sw"><div class="chip" style="background:#7ae3ff"></div><code>#7ae3ff</code><br>light blue</div><div class="sw"><div class="chip" style="background:#054601"></div><code>#054601</code><br>dark green</div><div class="sw"><div class="chip" style="background:#03f622"></div><code>#03f622</code><br>bright green</div><div class="sw dropped"><div class="chip" style="background:#0c947f"></div><code>#0c947f</code><br>teal<br><em>dropped</em></div><div class="sw"><div class="chip" style="background:#0b4f53"></div><code>#0b4f53</code><br>dark teal</div><div class="sw dropped"><div class="chip" style="background:#23eecf"></div><code>#23eecf</code><br>cyan<br><em>dropped</em></div><div class="sw"><div class="chip" style="background:#229eb8"></div><code>#229eb8</code><br>teal</div></div>
+          <p class="stats">min &Delta;E: <b>18.05</b> &middot;
+   mean &Delta;E: <b>37.94</b> &middot;
+   mean pair preference: <b>0.6</b></p>
+          <div class="pies">
+      <div class="card">
+        <h3>Initial (order picked)</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#1f77b4"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#7ae3ff"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#054601"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#03f622"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#0c947f"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#0b4f53"/></svg>
+        <p>min touching &Delta;E <b>25.4</b><br>mean harmony <b>0.020</b></p>
+      </div>
+      <div class="card">
+        <h3>Step 1 (before step 2)</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#1f77b4"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#7ae3ff"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#054601"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#229eb8"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#0b4f53"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#03f622"/></svg>
+        <p>min touching &Delta;E <b>44.2</b><br>mean harmony <b>0.028</b><br><span class="muted">0.00 s</span></p>
+      </div>
+      <div class="card">
+        <h3>Step 2, harmony weight 0</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#1f77b4"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#7ae3ff"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#054601"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#229eb8"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#0b4f53"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#03f622"/></svg>
+        <p>min touching &Delta;E <b>44.2</b><br>mean harmony <b>0.028</b><br><span class="muted">0.27 s</span></p>
+      </div>
+      <div class="card">
+        <h3>Step 2, harmony weight 5</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#0b4f53"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#7ae3ff"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#1f77b4"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#03f622"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#054601"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#229eb8"/></svg>
+        <p>min touching &Delta;E <b>44.2</b><br>mean harmony <b>0.143</b><br><span class="muted">0.27 s</span> &#9733;</p>
+      </div>
+      <div class="card">
+        <h3>Step 2, harmony weight 10</h3>
+        <svg width="150" height="150"><path d="M75.0,75.0 L75.00,2.00 A73.0,73.0 0 0 1 138.22,38.50 Z" fill="#0b4f53"/><path d="M75.0,75.0 L138.22,38.50 A73.0,73.0 0 0 1 138.22,111.50 Z" fill="#7ae3ff"/><path d="M75.0,75.0 L138.22,111.50 A73.0,73.0 0 0 1 75.00,148.00 Z" fill="#1f77b4"/><path d="M75.0,75.0 L75.00,148.00 A73.0,73.0 0 0 1 11.78,111.50 Z" fill="#03f622"/><path d="M75.0,75.0 L11.78,111.50 A73.0,73.0 0 0 1 11.78,38.50 Z" fill="#054601"/><path d="M75.0,75.0 L11.78,38.50 A73.0,73.0 0 0 1 75.00,2.00 Z" fill="#229eb8"/></svg>
+        <p>min touching &Delta;E <b>44.2</b><br>mean harmony <b>0.143</b><br><span class="muted">0.28 s</span> &#9733;</p>
+      </div></div>
+        </section>
+</body></html>
