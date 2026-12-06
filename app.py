@@ -46,11 +46,12 @@ DEFAULTS = {
     "preference_weight": str(cc.PREFERENCE_WEIGHT),
     "lightness_min": str(cc.LIGHTNESS_RANGE[0]),
     "lightness_max": str(cc.LIGHTNESS_RANGE[1]),
+    "max_chroma": "" if cc.MAX_CHROMA is None else str(cc.MAX_CHROMA),
     "hue_start": "",
     "hue_end": "",
     "seed": "",  # blank = choose_colors(seed_colors=None, random_seed=None): random each run
     "predelete": "on",  # locate_colors(predelete=True)
-    "step2_mode": "compare",  # "compare": one pie per harmony weight; "optimal": see run_pipeline
+    "step2_mode": "optimal",  # "optimal": best balance (simplest for beginners); "compare": one pie per harmony weight
     "harmony_weights": ", ".join(f"{weight:g}" for weight in cl.COMPARE_HARMONY_WEIGHTS),
     "generations": str(cl.GENERATIONS),
     "population_size": str(cl.POPULATION_SIZE),
@@ -60,6 +61,24 @@ DEFAULTS = {
     "max_delta_e": "",
     "grayscale": "",
 }
+
+
+# Fields tucked under each section's "Advanced settings". The section opens by itself when any
+# of them differs from its default, so a changed setting is never hidden from the user.
+ADVANCED_FIELDS = {
+    "discriminability": ["seed", "lightness_min", "lightness_max", "max_chroma", "hue_start", "hue_end",
+                         "extra_colors", "predelete"],
+    "harmony": ["generations", "population_size", "kL", "kC", "kH", "max_delta_e"],
+}
+
+
+def changed_from_default(form, key):
+    """True if a form field differs from its default (numbers compared as numbers: "1" == "1.0")."""
+    value, default = form[key].strip(), DEFAULTS[key].strip()
+    try:
+        return float(value) != float(default)
+    except ValueError:
+        return value != default
 
 
 # ---------------------------------------------------------------------------
@@ -145,15 +164,30 @@ def read_settings(form):
         if not harmony_weights:
             raise ValueError("Give at least one harmony weight.")
 
+    distance_weight = parse_float(form, "distance_weight", "Easy to tell apart")
+    preference_weight = parse_float(form, "preference_weight", "Look good together")
+    if distance_weight < 0 or preference_weight < 0:
+        raise ValueError("The color selection weights can't be negative.")
+    if distance_weight == 0 and preference_weight == 0:
+        raise ValueError("Set at least one of the two color selection weights above 0.")
+
+    lightness_range = (
+        parse_float(form, "lightness_min", "Lightness min"),
+        parse_float(form, "lightness_max", "Lightness max"),
+    )
+    if not 0 <= lightness_range[0] <= lightness_range[1] <= 100:
+        raise ValueError("Lightness: use 0 to 100, with min no bigger than max.")
+    max_chroma = parse_float(form, "max_chroma", "Max colorfulness", optional=True)
+    if max_chroma is not None and max_chroma <= 0:
+        raise ValueError("Max colorfulness must be above 0 (or blank for no limit).")
+
     return {
         "values": values,
         "extra_colors": parse_int(form, "extra_colors", "Extra colors", minimum=0),
-        "distance_weight": parse_float(form, "distance_weight", "Distance weight"),
-        "preference_weight": parse_float(form, "preference_weight", "Preference weight"),
-        "lightness_range": (
-            parse_float(form, "lightness_min", "Lightness min"),
-            parse_float(form, "lightness_max", "Lightness max"),
-        ),
+        "distance_weight": distance_weight,
+        "preference_weight": preference_weight,
+        "lightness_range": lightness_range,
+        "max_chroma": max_chroma,
         "hue_range": None if hue_start is None else (hue_start, hue_end),
         "seed": parse_seed(form["seed"]),
         "predelete": form.get("predelete") == "on",
@@ -243,6 +277,7 @@ def run_pipeline(settings):
     #   number -> picks the random first color and drives the genetic algorithm
     #   blank  -> a random number, reported on the page so the result can be reproduced
     seed_colors, seed = settings["seed"]
+    random_seed_used = not seed_colors and seed is None
     if seed_colors:
         seed = zlib.crc32(" ".join(color.lower() for color in seed_colors).encode())
         seed_label = "seed colors " + ", ".join(seed_colors)
@@ -258,6 +293,7 @@ def run_pipeline(settings):
         distance_weight=settings["distance_weight"],
         preference_weight=settings["preference_weight"],
         lightness_range=settings["lightness_range"],
+        max_chroma=settings["max_chroma"],
         hue_range=settings["hue_range"],
         random_seed=seed,
     )
@@ -305,6 +341,7 @@ def run_pipeline(settings):
 
     return {
         "seed_label": seed_label,
+        "random_seed": seed if random_seed_used else None,  # lets the page offer "keep this seed"
         "palette": palette,
         "palette_stats": cc.palette_stats(chosen),
         "choose_seconds": choose_seconds,
@@ -349,8 +386,18 @@ def index():
     except ValueError as problem:
         error = str(problem)
 
+    advanced_open = {
+        section: any(changed_from_default(form, key) for key in keys)
+        for section, keys in ADVANCED_FIELDS.items()
+    }
     return render_template(
-        "index.html", form=form, result=result, error=error, warning=warning, max_slices=MAX_SLICES
+        "index.html",
+        form=form,
+        result=result,
+        error=error,
+        warning=warning,
+        max_slices=MAX_SLICES,
+        advanced_open=advanced_open,
     )
 
 

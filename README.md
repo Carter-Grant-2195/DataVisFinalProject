@@ -4,6 +4,28 @@ Project for cs 6630 final (https://docs.google.com/document/d/1xHukBca6oPdJbTbyR
 This project picks a color palette for a pie chart. It then decides which slice gets each
 color, so that slices that touch are easy to tell apart and still look good together.
 
+## What's new
+
+A quick guide to the latest changes and where each one is described below.
+
+- **Simpler web app.** The settings panel now has three sections: Pie values, Color
+  discriminability and Color harmony. Each shows only its main settings, and the rest sit under
+  "Advanced settings". "Best balance" is now the default. See [Using the web app](#using-the-web-app).
+- **Softer default colors.** Our color choice now uses lightness 45–85 and caps colorfulness
+  (chroma) at 50, so it no longer picks clashing neon colors. The cap is a new "Max colorfulness"
+  advanced setting, or `--max-chroma` on the command line. See [Why the colors are capped](#why-the-colors-are-capped).
+- **Palette comparison benchmark.** `compare_palettes.py` compares our method with Tableau 10,
+  matplotlib, ColorBrewer, Plotly, ggplot2 and a random baseline, on equal and random slice sizes.
+  It writes a plain-language report (`compare_report.html`) and the raw data (`compare_results.csv`).
+  See [Palette comparison (benchmark)](#palette-comparison-benchmark).
+- **Naming.** The full pipeline is called **our method**, and its color-picking step is **our color
+  choice**. That step is adapted from Colorgorical but is not the Colorgorical tool itself.
+- **Bug fix.** Step 1 (graph matching) could loop forever when rounding made two color differences
+  disagree in the last digit, which froze the app or benchmark on some palettes. Fixed in
+  `color_location.py`.
+- **Preview pages.** The reference palette there is now correctly labelled tab10 (matplotlib's
+  default) rather than Tableau 10. Run `python make_previews.py` to regenerate the pages.
+
 ## Quick start
 
     python run.py
@@ -34,10 +56,11 @@ hand instead: `pip install -r requirements.txt` (numpy, networkx, matplotlib, fl
 run.py                       set up + launch the web app (start here)
 app.py                       Flask web app: reads the form, runs the pipeline, renders the page
 templates/index.html         the web page
-color_choice.py              picks WHICH colors to use (Colorgorical)
+color_choice.py              picks WHICH colors to use (adapted from Colorgorical)
 color_location.py            decides WHICH SLICE gets each color (Li et al. 2023)
 chart.py                     draws pie charts with matplotlib
 make_previews.py             writes the three preview pages below
+compare_palettes.py          benchmark vs default palettes and generators (see "Palette comparison")
 color_preview.html           generated: sample palettes as swatches + pies
 color_location_preview.html        generated: the same palettes placed by step 1 and step 2 (λ = 0, 5, 10)
 color_location_extra_preview.html  generated: same, but 8 colors picked and the 2 most similar dropped
@@ -50,7 +73,7 @@ Each file only imports the ones to its right. `color_choice.py`, `color_location
 
 ## How it works
 
-1. **Pick colors** (`color_choice.choose_colors`). This uses Colorgorical (Gramazio et al. 2017).
+1. **Pick colors** (`color_choice.choose_colors`). This is our color choice step, adapted from Colorgorical's scoring (Gramazio et al. 2017); it is not the original Colorgorical tool.
    - The palette starts from your seed colors, or from one random candidate.
    - It then repeatedly adds the candidate color with the best score, where the score is
      *distance weight* × how different the color is from the palette + *preference weight* × how nice it looks with the palette.
@@ -86,6 +109,25 @@ returns just the final colors.
 
 ΔE is CIEDE2000. `color_location` uses the paper's weights (kL = 0.65, kC = 1, kH = 4), and
 `color_choice` uses the standard ones (all 1).
+
+## Why the colors are capped
+
+Picking each new color as far as possible from the others pushes the choice to the edges of what a
+screen can show: neon greens, electric blues and near-black colors. Those are easy to tell apart but
+clash. So candidates are limited to lightness 45–85 and chroma (colorfulness) ≤ 50
+(`LIGHTNESS_RANGE`, `MAX_CHROMA` in `color_choice.py`). Tested on 24 palettes (5, 6 and 8 colors,
+8 seeds each, default weights):
+
+| Candidates | Palette min ΔE (higher = easier to tell apart) | Mean pair harmony |
+|---|---:|---:|
+| Lightness 25–85, no cap (old default) | 35.5 | −0.27 |
+| **Lightness 45–85, chroma ≤ 50 (default)** | **28.7** | **−0.09** |
+| Tableau 10, for reference | 22.1 | −0.15 |
+
+Raising the preference weight instead raised harmony more but cut contrast nearly in half, and made
+palettes mostly blue and teal (the preference model favors cool colors). The cap can be changed or
+removed under "Advanced settings" in the web app, or with `--max-chroma` on the command line
+(0 = no cap).
 
 ## Genetic algorithm settings
 
@@ -139,35 +181,30 @@ harmony, middle) use the same seed.
 Start it with `python run.py`, or `python app.py` and then open http://127.0.0.1:5000. It runs
 with the default settings as soon as it loads.
 
-**Left panel (inputs)**
-- **Values:** slice sizes, separated by commas or spaces. Each slice is its value divided by the sum. 2–13 slices.
-- **Color selection:** distance and preference weights, lightness range, optional hue range, and extra colors (picked beyond one per slice so the most similar can be dropped).
-- **Seed:** one box for either of these, or blank for random:
-  - **A whole number** (e.g. `42`): picks the random starting color and drives the genetic algorithm.
-  - **Colors starting with `#`** (e.g. `#1f77b4, #ff7f0e`): the palette grows from these. The genetic algorithm gets a seed made from them, so the same colors always give the same result.
-
-  The seed actually used is shown under "Selected colors", so you can reproduce any run.
-- **Color placement:**
-  - **step 2 display:** *Compare harmony weights* (one pie per λ you list) or *Optimal* (max contrast, the optimal balance, and max harmony)
-  - harmony weights λ to compare (compare mode only)
-  - whether to drop the most similar extra colors first
-  - the genetic algorithm's generations and population
-  - the three ΔE weights
-  - an optional ΔE cap
-- **Display:** optionally show a grayscale copy of every pie.
+**Left panel (settings).** Each section shows only the main settings; the rest are under
+"Advanced settings", which opens by itself (marked "changed") when any of them differs from its default.
+1. **Pie values:** slice sizes, separated by commas or spaces. Each slice is its value divided by the sum. 2–13 slices.
+2. **Color discriminability** (picking the colors):
+   - **Easy to tell apart** (distance weight) and **Look good together** (preference weight) sliders. Only their ratio matters.
+   - *Advanced:* seed, lightness range, optional hue range, extra colors to pick, and whether to drop the most similar extras first.
+     The seed is a whole number (e.g. `42`), or starting colors beginning with `#` (e.g. `#1f77b4, #ff7f0e`); blank = random.
+     A random run shows a **Keep this seed** button so you can repeat it.
+3. **Color harmony** (placing the colors):
+   - **Best balance (recommended):** max contrast, the balanced optimum (outlined), and max harmony.
+   - **Compare harmony levels:** one pie per harmony level (λ) you list.
+   - *Advanced:* genetic algorithm search effort (generations, population), the three ΔE weights, and an optional ΔE cap.
+- **Also show grayscale versions** of every pie, and **Reset to defaults**.
 
 **Right side (results)**
-1. **Selected colors**, in the order picked, with names. Colors dropped for being too similar are faded.
-2. **Before optimization:** the pie in the order the colors were picked, and the step-1 pie.
-3. **Location optimized:**
-   - *Compare mode:* one step-2 pie per harmony weight. The outlined pie(s) have the highest mean harmony.
-   - *Optimal mode:* three pies. Max contrast (λ = 0), then the outlined optimal pie (its λ is in the title), then max harmony (λ → ∞).
-     Each card also shows the contrast and harmony terms, so you can see what the optimal pie traded.
+1. **Chosen colors**, in the order picked, with names. Colors dropped for being too similar are faded.
+2. **Final placement:** the best-balance pies, or one pie per harmony level. The outlined pie is the recommended
+   (best balance) or most harmonious (compare) one.
+3. **Starting point:** the colors in the order picked, and after step 1 only, for comparison.
 
 Each pie card shows:
 - the smallest ΔE between touching slices
 - the mean harmony
-- the step-2 score (compare mode), or the contrast and harmony terms (optimal mode)
+- the step-2 score (compare mode), or the contrast and harmony terms (best balance)
 - the run time
 - a strip of the slice colors and a table of each slice's color
 
@@ -180,9 +217,10 @@ example slice values, since those files have none.
 | Setting | Default | Defined in |
 |---|---|---|
 | Distance / preference weight | 1.0 / 0.5 | `color_choice.DISTANCE_WEIGHT`, `PREFERENCE_WEIGHT` |
-| Lightness range | 25–85 | `color_choice.LIGHTNESS_RANGE` |
+| Lightness range | 45–85 | `color_choice.LIGHTNESS_RANGE` |
+| Max colorfulness (chroma) | 50 | `color_choice.MAX_CHROMA` |
 | Seed | blank (random) | `choose_colors(random_seed=None)` |
-| Step 2 display | compare harmony weights | `app.DEFAULTS["step2_mode"]` |
+| Step 2 display | best balance ("optimal") | `app.DEFAULTS["step2_mode"]` |
 | Harmony weights to compare | 0, 1, 5, 10 | `color_location.COMPARE_HARMONY_WEIGHTS` |
 | Drop most similar extras | on | `locate_colors(predelete=True)` |
 | Generations / population | 300 / 60 | `color_location.GENERATIONS`, `POPULATION_SIZE` |
@@ -197,7 +235,7 @@ example slice values, since those files have none.
     python make_previews.py --values 40 25 15 10 6 4     # unequal slices (location pages)
     python make_previews.py --extra 3                    # extra page picks 3 more than it uses
 
-All three pages use the same sample palettes: Tableau-10, five random seeds, and three
+All three pages use the same sample palettes: tab10 (matplotlib's default), five random seeds, and three
 seed-color weightings (`sample_palettes` in `make_previews.py`). Writing all three takes about
 15 seconds.
 
@@ -283,3 +321,44 @@ median and worst of 3 palettes (2 palettes for 13 and 14 slices).
 - Li, Li, Sun, Li & Wang (2023). *Color assignment optimization for categorical data visualization with adjacent blocks.* Journal of Visualization 26:917–936.
 - Ou & Luo (2006). *A colour harmony model for two-colour combinations.* Color Research & Application 31(3).
 - Sharma, Wu & Dalal (2005). *The CIEDE2000 color-difference formula: implementation notes, supplementary test data, and mathematical observations.* Color Research & Application 30(1).
+
+## Palette comparison (benchmark)
+
+    python compare_palettes.py            # full run: slices 4-8, equal + random sizes, 10 charts each (2-4 min)
+    python compare_palettes.py --quick    # small run to check it works (~1 minute)
+    python compare_palettes.py --trials 50 --slices 4 6 8 --seed 1 --no-open
+    python compare_palettes.py --from-csv  # rebuild the report from the last CSV, no rerun
+
+Writes `compare_report.html` (plain-language findings, a simple "at a glance" table and charts, with
+detailed statistics in a collapsed section; opens in a browser) and `compare_results.csv`
+(one row per chart × palette × placement, for your own analysis).
+
+**What it compares.** Each palette is scored with its colors in their **original order**
+(slice *i* gets color *i*, as plotting libraries do) and after **our placement** (step 1 + step 2
+"best balance"). That separates what comes from *choosing* colors from what comes from *placing* them.
+**Our method** = our color choice + our placement.
+
+| Palette | Colors |
+|---|---|
+| Tableau 10 | Tableau's current default (2016) |
+| tab10 / D3 | matplotlib's default (D3 category10, the classic Tableau colors) |
+| ColorBrewer Set2, Dark2, Set3, Paired | qualitative ColorBrewer sets |
+| Plotly | Plotly's default |
+| ggplot2 hue | ggplot2's default (`scales::hue_pal`, computed in polar CIELUV like R's `hcl()`) |
+| Our color choice | `color_choice.choose_colors` (adapted from Colorgorical) with default weights, a new seed per chart |
+| Random baseline | random colors from the same candidates our color choice uses |
+
+**Charts.** For each slice count, `--trials` charts with equal slices and `--trials` with random
+slices (uniform over all splits: Dirichlet(1, …, 1)). Every condition is scored on the same charts
+(a paired design), and every chart has its own seed, so the whole run is reproducible.
+
+**Metrics.** Min touching ΔE with the paper's weights *and* standard weights; mean touching harmony;
+size-weighted contrast (step 2's contrast term); and palette min ΔE over all pairs (which placement
+can't change). The report gives means with 95% bootstrap CIs, and a head-to-head of our method
+against every other condition: wins/ties/losses, mean paired difference, and an exact sign test
+with Holm correction.
+
+Default slice counts stop at 8 because Set2 and Dark2 have 8 colors; with `--slices` above 8,
+palettes that are too short are skipped for that slice count. A full run scores 100 charts × 10
+sources × 2 placements in a few minutes. It uses all CPU cores but two (`--workers` changes that),
+prints each chart as it finishes, and Ctrl+C stops early but still writes the report from the charts done.
