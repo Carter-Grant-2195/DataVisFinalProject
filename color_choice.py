@@ -1,4 +1,4 @@
-"""Picks colors for pie chart slices using the Colorgorical method (Gramazio et al. 2017).
+"""Picks colors for pie chart slices: our color choice step, adapted from Colorgorical (Gramazio et al. 2017).
 
 Main function (used by color_location.py, chart.py and app.py):
     choose_colors(n_colors, ...)  ->  ["#1f77b4", "#cbe013", ...]
@@ -22,7 +22,10 @@ import numpy as np
 # Default settings (all can be overridden when calling choose_colors)
 DISTANCE_WEIGHT = 1.0       # how much we care that colors are easy to tell apart
 PREFERENCE_WEIGHT = 0.5     # how much we care that colors look nice together
-LIGHTNESS_RANGE = (25, 85)  # 0 = black, 100 = white; skip near-black and near-white
+LIGHTNESS_RANGE = (45, 85)  # 0 = black, 100 = white; skip dark, muddy colors and near-white
+MAX_CHROMA = 50             # cap on colorfulness (Lab chroma). Without it, maximizing distance picks
+                            # neon colors at the edge of the screen's range, which clash.
+                            # None = no cap. See README "Why the colors are capped".
 GRID_STEP = 5               # spacing between candidate colors (smaller = more candidates, slower)
 
 # Standard sRGB constants used for the color conversions
@@ -170,8 +173,9 @@ def pair_preference(lab1, lab2):
 # ---------------------------------------------------------------------------
 # Picking the palette
 # ---------------------------------------------------------------------------
-def build_candidate_space(lightness_range=LIGHTNESS_RANGE, hue_range=None):
-    """Returns every color on a Lab grid that can be shown on screen and fits the lightness/hue limits."""
+def build_candidate_space(lightness_range=LIGHTNESS_RANGE, hue_range=None, max_chroma=MAX_CHROMA):
+    """Returns every color on a Lab grid that can be shown on screen and fits the lightness, hue and
+    colorfulness (chroma) limits."""
     L_values = np.arange(lightness_range[0], lightness_range[1] + 0.001, GRID_STEP)
     ab_values = np.arange(-128, 128.001, GRID_STEP)
     candidates = np.array([[L, a, b] for L in L_values for a in ab_values for b in ab_values])
@@ -180,6 +184,10 @@ def build_candidate_space(lightness_range=LIGHTNESS_RANGE, hue_range=None):
     rgb = lab_to_linear_rgb(candidates)
     on_screen = np.all((rgb >= -1e-6) & (rgb <= 1 + 1e-6), axis=1)
     candidates = candidates[on_screen]
+
+    # colorfulness cap: keeps out neon colors
+    if max_chroma is not None:
+        candidates = candidates[lab_to_lch(candidates)[:, 1] <= max_chroma]
 
     # optional hue limit, e.g. (180, 300) for blues; (330, 30) wraps around through red
     if hue_range is not None:
@@ -192,7 +200,7 @@ def build_candidate_space(lightness_range=LIGHTNESS_RANGE, hue_range=None):
         candidates = candidates[in_range & (chroma >= 5)]  # grays have no hue, so drop them
 
     if len(candidates) == 0:
-        raise ValueError("No candidate colors left; loosen the lightness/hue limits.")
+        raise ValueError("No candidate colors left; loosen the lightness, hue or colorfulness limits.")
     return candidates
 
 
@@ -222,7 +230,7 @@ def pick_next_color(palette, candidates, distance_weight, preference_weight):
 
 def choose_colors(n_colors, seed_colors=None, distance_weight=DISTANCE_WEIGHT,
                   preference_weight=PREFERENCE_WEIGHT, lightness_range=LIGHTNESS_RANGE,
-                  hue_range=None, random_seed=None):
+                  hue_range=None, max_chroma=MAX_CHROMA, random_seed=None):
     """Picks n_colors hex colors (one per pie slice), keeping any seed_colors at the front."""
     seed_colors = seed_colors or []
     if n_colors < 1:
@@ -230,7 +238,7 @@ def choose_colors(n_colors, seed_colors=None, distance_weight=DISTANCE_WEIGHT,
     if len(seed_colors) > n_colors:
         raise ValueError(f"Got {len(seed_colors)} seed colors but only asked for {n_colors} colors")
 
-    candidates = build_candidate_space(lightness_range, hue_range)
+    candidates = build_candidate_space(lightness_range, hue_range, max_chroma)
     if n_colors - len(seed_colors) > len(candidates):
         raise ValueError("Not enough candidate colors; loosen the lightness/hue limits.")
 
@@ -297,13 +305,15 @@ def palette_stats(hex_colors):
 
 def main():
     """Command line entry point: picks colors and prints them with names and stats (no chart)."""
-    parser = argparse.ArgumentParser(description="Pick Colorgorical-style colors for a pie chart.")
+    parser = argparse.ArgumentParser(description="Pick colors for a pie chart (adapted from Colorgorical).")
     parser.add_argument("n_colors", type=int, help="number of colors (pie slices)")
     parser.add_argument("--seed-colors", nargs="*", help='starting hex colors, e.g. "#1f77b4"')
     parser.add_argument("--distance-weight", type=float, default=DISTANCE_WEIGHT)
     parser.add_argument("--preference-weight", type=float, default=PREFERENCE_WEIGHT)
     parser.add_argument("--lightness", type=float, nargs=2, metavar=("MIN", "MAX"), default=LIGHTNESS_RANGE)
     parser.add_argument("--hue-range", type=float, nargs=2, metavar=("START", "END"))
+    parser.add_argument("--max-chroma", type=float, default=MAX_CHROMA,
+                        help=f"colorfulness cap (default {MAX_CHROMA}); 0 = no cap")
     parser.add_argument("--random-seed", type=int)
     args = parser.parse_args()
 
@@ -314,6 +324,7 @@ def main():
         preference_weight=args.preference_weight,
         lightness_range=args.lightness,
         hue_range=args.hue_range,
+        max_chroma=args.max_chroma or None,
         random_seed=args.random_seed,
     )
 

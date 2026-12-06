@@ -80,6 +80,9 @@ def difference_matrix(hex_colors, kL=KL, kC=KC, kH=KH, max_delta_e=MAX_DELTA_E):
     """Returns an n x n array where entry [i, j] is the difference between color i and color j."""
     labs = np.array([cc.hex_to_lab(color) for color in hex_colors])
     diffs = cc.ciede2000(labs[:, None, :], labs[None, :, :], kL, kC, kH)
+    # CIEDE2000 is symmetric in theory, but rounding can make [i, j] and [j, i] differ in the last
+    # digit. assign_colors relies on exact symmetry (otherwise it can loop forever), so enforce it.
+    diffs = np.minimum(diffs, diffs.T)
     if max_delta_e is not None:
         diffs = np.minimum(diffs, max_delta_e)
     return diffs
@@ -243,6 +246,8 @@ def assign_colors(hex_colors, dual_graph, **difference_kwargs):
 
         # forbid every color pair at least that similar from ever being neighbors again
         too_close = [(a, b) for a, b in color_graph.edges if diffs[a, b] <= worst]
+        if not too_close:  # can't happen with a symmetric matrix; guards against looping forever
+            break
         color_graph.remove_edges_from(too_close)
 
     return [hex_colors[best[category]] for category in range(n_categories)]
@@ -543,7 +548,7 @@ def locate_colors(hex_colors, n_slices=None, values=None, predelete=True, optimi
 
 def main():
     """Command line entry point: picks colors with color_choice, places them, prints each stage."""
-    parser = argparse.ArgumentParser(description="Place Colorgorical colors around a pie chart.")
+    parser = argparse.ArgumentParser(description="Pick colors with color_choice, then place them around a pie chart.")
     parser.add_argument("n_slices", type=int, help="number of pie slices")
     parser.add_argument("--values", type=float, nargs="*", help="slice sizes (default: equal)")
     parser.add_argument("--extra-colors", type=int, default=0,

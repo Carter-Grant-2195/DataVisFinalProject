@@ -3,30 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pie color assignment prototype</title>
+<title>Pie chart color assignment</title>
 <style>
-  :root { --ink: #1d2330; --muted: #5b6475; --line: #dde1e8; --panel: #f6f7f9; --accent: #2f5bd3; --bad: #b42318; --warn: #8a5a00; }
+  :root { --ink: #1d2330; --muted: #5b6475; --line: #dde1e8; --panel: #f6f7f9; --accent: #2f5bd3; --accent-soft: #e8eefc; --bad: #b42318; --warn: #8a5a00; }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #fff; }
   header { padding: 18px 28px; border-bottom: 1px solid var(--line); }
   header h1 { margin: 0; font-size: 20px; }
   header p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
-  .layout { display: grid; grid-template-columns: 330px 1fr; min-height: calc(100vh - 70px); }
-  form { background: var(--panel); border-right: 1px solid var(--line); padding: 18px 20px; font-size: 13px; }
-  fieldset { border: 1px solid var(--line); border-radius: 8px; background: #fff; margin: 0 0 14px; padding: 10px 12px 12px; }
-  legend { font-weight: 600; font-size: 13px; padding: 0 4px; }
-  label { display: block; margin-top: 8px; color: var(--muted); }
-  label.check { display: flex; gap: 6px; align-items: center; color: var(--ink); }
-  input[type=text], input[type=number] { width: 100%; padding: 5px 7px; border: 1px solid #c8ced8; border-radius: 5px; font: inherit; color: var(--ink); }
+  .layout { display: grid; grid-template-columns: 340px 1fr; align-items: start; }
+
+  /* settings panel: stays in view while the results scroll */
+  form { position: sticky; top: 0; max-height: 100vh; overflow-y: auto; background: var(--panel); border-right: 1px solid var(--line); padding: 18px 20px; font-size: 13px; }
+  fieldset { border: 1px solid var(--line); border-radius: 8px; background: #fff; margin: 0 0 14px; padding: 10px 12px 12px; min-width: 0; }
+  legend { font-weight: 600; font-size: 14px; padding: 0 4px; }
+  .intro { color: var(--muted); margin: 0 0 4px; }
+  label { display: block; margin-top: 10px; font-weight: 600; }
+  label.check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; margin-top: 8px; cursor: pointer; }
+  label.check input { margin-top: 2px; }
+  label.check small { display: block; color: var(--muted); font-size: 12px; }
+  input[type=text], input[type=number] { width: 100%; padding: 6px 8px; border: 1px solid #c8ced8; border-radius: 5px; font: inherit; color: var(--ink); background: #fff; }
+  input:focus-visible, button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .triple { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-  .hint { font-size: 11px; color: var(--muted); margin-top: 3px; }
-  button { width: 100%; padding: 9px; border: 0; border-radius: 6px; background: var(--accent); color: #fff; font: 600 14px system-ui, sans-serif; cursor: pointer; }
-  main { padding: 18px 28px 40px; overflow-x: auto; }
-  h2 { font-size: 16px; margin: 22px 0 4px; }
+  .pair label, .triple label { font-weight: 400; color: var(--muted); }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+
+  /* weight sliders */
+  .slider-head { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; }
+  .slider-head label { margin: 0; }
+  .slider-head output { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--accent); }
+  input[type=range] { width: 100%; margin: 6px 0 0; accent-color: var(--accent); }
+  .ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+
+  /* the two placement choices, as cards */
+  .choices { display: grid; gap: 6px; margin-top: 10px; }
+  .choice { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; font-weight: 400; margin: 0; }
+  .choice:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .choice input { margin-top: 2px; }
+  .choice b { display: block; }
+  .choice small { color: var(--muted); font-size: 12px; }
+
+  /* advanced settings */
+  details.advanced { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 8px; }
+  details.advanced > summary { cursor: pointer; color: var(--accent); font-weight: 600; list-style-position: inside; }
+  details.advanced .changed { color: var(--warn); font-weight: 400; font-size: 12px; }
+
+  .actions { display: flex; gap: 10px; align-items: center; }
+  button { flex: 1; padding: 10px; border: 0; border-radius: 6px; background: var(--accent); color: #fff; font: 600 14px system-ui, sans-serif; cursor: pointer; }
+  button:disabled { opacity: .7; cursor: progress; }
+  button.link { flex: none; padding: 0; background: none; color: var(--accent); font-weight: 400; font-size: 12px; text-decoration: underline; }
+  .actions a { color: var(--muted); font-size: 13px; }
+  .run-note { margin-top: 8px; }
+
+  main { padding: 18px 28px 40px; min-width: 0; }
+  main.busy { opacity: .45; pointer-events: none; transition: opacity .2s; }
+  h2 { font-size: 16px; margin: 26px 0 4px; }
   h2:first-child { margin-top: 0; }
-  .sub { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  .sub { color: var(--muted); font-size: 13px; margin: 0 0 12px; max-width: 900px; line-height: 1.4; }
   .msg { padding: 10px 12px; border-radius: 6px; font-size: 14px; margin-bottom: 14px; }
   .msg.error { background: #fdecea; color: var(--bad); }
   .msg.warn { background: #fff4db; color: var(--warn); }
@@ -37,129 +72,187 @@
   .sw code { display: block; margin-top: 4px; }
   .stats { font-size: 13px; color: var(--muted); margin-top: 10px; }
   .pies { display: flex; flex-wrap: wrap; gap: 16px; }
-  .card { border: 1px solid var(--line); border-radius: 10px; padding: 12px; width: 280px; }
+  .card { position: relative; border: 1px solid var(--line); border-radius: 10px; padding: 12px; width: 280px; }
   .card h3 { margin: 0; font-size: 14px; }
   .card .note { font-size: 12px; color: var(--muted); margin: 3px 0 0; min-height: 30px; }
   .card img { width: 100%; display: block; margin: 6px 0; }
-  .metrics { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 12px; }
+  .metrics { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 12px; margin: 0; }
   .metrics dt { color: var(--muted); }
   .metrics dd { margin: 0; font-variant-numeric: tabular-nums; }
   .strip { display: flex; height: 14px; border-radius: 3px; overflow: hidden; margin-top: 8px; }
-  details { margin-top: 6px; font-size: 12px; }
-  details table { border-collapse: collapse; width: 100%; margin-top: 4px; }
-  details td { padding: 2px 4px; border-top: 1px solid var(--line); }
+  .card details { margin-top: 6px; font-size: 12px; }
+  .card details summary { cursor: pointer; }
+  .card details table { border-collapse: collapse; width: 100%; margin-top: 4px; }
+  .card details td { padding: 2px 4px; border-top: 1px solid var(--line); }
   .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: middle; margin-right: 4px; border: 1px solid #0002; }
   .best { outline: 2px solid var(--accent); }
+  .badge { position: absolute; top: -10px; right: 10px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
+
+  /* narrow screens: settings on top, results below */
+  @media (max-width: 800px) {
+    .layout { grid-template-columns: 1fr; }
+    form { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); }
+    header, main { padding-left: 16px; padding-right: 16px; }
+    .card { width: 100%; max-width: 340px; }
+  }
 </style>
 </head>
 <body>
 <header>
   <h1>Pie chart color assignment</h1>
-  <p>Pick a palette, then decide which slice gets each color so touching slices are easy to tell apart.</p>
+  <p>Enter your data, then this tool picks a color palette and decides which slice gets each color, so that touching slices are easy to tell apart and still look good together.</p>
 </header>
 
 <div class="layout">
-<form method="get" action="/">
+<form method="get" action="/" id="settings">
   <fieldset>
     <legend>1. Pie values</legend>
-    <label for="values">Values (each slice = value / sum)</label>
-    <input type="text" id="values" name="values" value="{{ form['values'] }}">
-    <div class="hint">Commas or spaces. 2 to {{ max_slices }} slices, drawn clockwise from 12 o'clock.</div>
+    <label for="values">Slice sizes</label>
+    <input type="text" id="values" name="values" value="{{ form['values'] }}" required aria-describedby="values_hint">
+    <div class="hint" id="values_hint">Separate with commas or spaces, e.g. <code>40, 25, 15, 10</code>. 2 to {{ max_slices }} slices. Each slice's share is its value divided by the total; slices go clockwise from 12 o'clock.</div>
   </fieldset>
 
   <fieldset>
-    <legend>2a. Color selection</legend>
-    <div class="pair">
-      <div><label for="distance_weight">Distance weight</label>
-        <input type="number" step="any" id="distance_weight" name="distance_weight" value="{{ form['distance_weight'] }}"></div>
-      <div><label for="preference_weight">Preference weight</label>
-        <input type="number" step="any" id="preference_weight" name="preference_weight" value="{{ form['preference_weight'] }}"></div>
+    <legend>2. Color discriminability</legend>
+    <p class="intro">How the palette is picked. Each new color balances these two goals; only their ratio matters.</p>
+
+    <div class="slider-head">
+      <label for="distance_weight">Easy to tell apart</label>
+      <output for="distance_weight" id="distance_weight_out">{{ form['distance_weight'] }}</output>
     </div>
-    <div class="pair">
-      <div><label for="lightness_min">Lightness min</label>
-        <input type="number" step="any" id="lightness_min" name="lightness_min" value="{{ form['lightness_min'] }}"></div>
-      <div><label for="lightness_max">Lightness max</label>
-        <input type="number" step="any" id="lightness_max" name="lightness_max" value="{{ form['lightness_max'] }}"></div>
+    <input type="range" min="0" max="2" step="0.1" id="distance_weight" name="distance_weight" value="{{ form['distance_weight'] }}" aria-describedby="distance_hint">
+    <div class="ends"><span>ignore</span><span>very important</span></div>
+    <div class="hint" id="distance_hint">Favors colors that look as different as possible from the ones already picked.</div>
+
+    <div class="slider-head">
+      <label for="preference_weight">Look good together</label>
+      <output for="preference_weight" id="preference_weight_out">{{ form['preference_weight'] }}</output>
     </div>
-    <div class="pair">
-      <div><label for="hue_start">Hue start (opt.)</label>
-        <input type="number" step="any" id="hue_start" name="hue_start" value="{{ form['hue_start'] }}"></div>
-      <div><label for="hue_end">Hue end (opt.)</label>
-        <input type="number" step="any" id="hue_end" name="hue_end" value="{{ form['hue_end'] }}"></div>
-    </div>
-    <label for="seed">Seed</label>
-    <input type="text" id="seed" name="seed" value="{{ form['seed'] }}" placeholder="blank = random">
-    <div class="hint">A whole number (e.g. 42), or starting colors that begin with # (e.g. #1f77b4, #ff7f0e). Same seed = same result.</div>
-    <label for="extra_colors">Extra colors</label>
-    <input type="number" min="0" id="extra_colors" name="extra_colors" value="{{ form['extra_colors'] }}">
-    <div class="hint">Extra colors are picked beyond one per slice, so the most similar ones can be dropped.</div>
+    <input type="range" min="0" max="2" step="0.1" id="preference_weight" name="preference_weight" value="{{ form['preference_weight'] }}" aria-describedby="preference_hint">
+    <div class="ends"><span>ignore</span><span>very important</span></div>
+    <div class="hint" id="preference_hint">Favors color pairs people tend to like. Too high and colors may get similar.</div>
+
+    <details class="advanced" {% if advanced_open['discriminability'] %}open{% endif %}>
+      <summary>Advanced settings {% if advanced_open['discriminability'] %}<span class="changed">(changed)</span>{% endif %}</summary>
+
+      <label for="seed">Seed</label>
+      <input type="text" id="seed" name="seed" value="{{ form['seed'] }}" placeholder="blank = new random result each run">
+      <div class="hint">A whole number (e.g. 42) to get the same result every time, or one or more starting colors beginning with # (e.g. <code>#1f77b4, #ff7f0e</code>).</div>
+
+      <label>Lightness range</label>
+      <div class="pair">
+        <div><label for="lightness_min">Min</label>
+          <input type="number" min="0" max="100" step="any" id="lightness_min" name="lightness_min" value="{{ form['lightness_min'] }}"></div>
+        <div><label for="lightness_max">Max</label>
+          <input type="number" min="0" max="100" step="any" id="lightness_max" name="lightness_max" value="{{ form['lightness_max'] }}"></div>
+      </div>
+      <div class="hint">0 = black, 100 = white. The default skips dark, muddy colors and very light ones.</div>
+
+      <label for="max_chroma">Max colorfulness</label>
+      <input type="number" min="1" step="any" id="max_chroma" name="max_chroma" value="{{ form['max_chroma'] }}" placeholder="blank = no limit">
+      <div class="hint">Caps how saturated a color can be (Lab chroma). Lower = softer colors; blank allows neon colors, which are easier to tell apart but often clash.</div>
+
+      <label>Hue range (optional)</label>
+      <div class="pair">
+        <div><label for="hue_start">Start</label>
+          <input type="number" step="any" id="hue_start" name="hue_start" value="{{ form['hue_start'] }}" placeholder="any"></div>
+        <div><label for="hue_end">End</label>
+          <input type="number" step="any" id="hue_end" name="hue_end" value="{{ form['hue_end'] }}" placeholder="any"></div>
+      </div>
+      <div class="hint">Angles in degrees (0&ndash;360) to only use some hues, e.g. 180 to 300 for blues and purples. Leave both blank for all hues.</div>
+
+      <label for="extra_colors">Extra colors to pick</label>
+      <input type="number" min="0" id="extra_colors" name="extra_colors" value="{{ form['extra_colors'] }}">
+      <div class="hint">Pick this many more colors than there are slices, so there are spares to choose from.</div>
+      <label class="check"><input type="checkbox" name="predelete" {% if form['predelete'] == 'on' %}checked{% endif %}>
+        <span>Drop the most similar spares first<small>Removes the extra colors that are closest to the others before placing colors on slices.</small></span></label>
+    </details>
   </fieldset>
 
   <fieldset>
-    <legend>2b. Color placement</legend>
-    <label>Step 2 display</label>
-    <label class="check"><input type="radio" name="step2_mode" value="compare" {% if form['step2_mode'] == 'compare' %}checked{% endif %}> Compare harmony weights</label>
-    <label class="check"><input type="radio" name="step2_mode" value="optimal" {% if form['step2_mode'] == 'optimal' %}checked{% endif %}> Optimal (with max contrast and max harmony)</label>
-    <div class="hint">Optimal picks the harmony weight automatically: contrast and harmony are each scaled between their two extremes and weighted equally.</div>
-    <div id="harmony_weights_box" {% if form['step2_mode'] == 'optimal' %}hidden{% endif %}>
-      <label for="harmony_weights">Harmony weights &lambda; to compare</label>
+    <legend>3. Color harmony</legend>
+    <p class="intro">Colors are first placed so touching slices are as different as possible. Then they are rearranged to look more harmonious, without making any two touching slices harder to tell apart.</p>
+
+    <div class="choices" role="radiogroup" aria-label="Results to show">
+      <label class="choice"><input type="radio" name="step2_mode" value="optimal" {% if form['step2_mode'] == 'optimal' %}checked{% endif %}>
+        <span><b>Best balance (recommended)</b><small>Finds the arrangement that balances contrast and harmony equally, shown next to the two extremes.</small></span></label>
+      <label class="choice"><input type="radio" name="step2_mode" value="compare" {% if form['step2_mode'] == 'compare' %}checked{% endif %}>
+        <span><b>Compare harmony levels</b><small>One pie per harmony level you list, so you can pick by eye.</small></span></label>
+    </div>
+
+    <div id="harmony_weights_box" {% if form['step2_mode'] != 'compare' %}hidden{% endif %}>
+      <label for="harmony_weights">Harmony levels to compare</label>
       <input type="text" id="harmony_weights" name="harmony_weights" value="{{ form['harmony_weights'] }}">
-      <div class="hint">One optimized pie per value. Higher = more weight on color harmony.</div>
+      <div class="hint">0 = contrast only. Higher numbers give harmony more weight. Separate with commas.</div>
     </div>
-    <label class="check"><input type="checkbox" name="predelete" {% if form['predelete'] == 'on' %}checked{% endif %}> Drop the most similar extra colors first</label>
-    <div class="pair">
-      <div><label for="generations">GA generations</label>
-        <input type="number" min="0" id="generations" name="generations" value="{{ form['generations'] }}"></div>
-      <div><label for="population_size">GA population</label>
-        <input type="number" min="3" id="population_size" name="population_size" value="{{ form['population_size'] }}"></div>
-    </div>
-    <label>&Delta;E weights: lightness, chroma, hue</label>
-    <div class="triple">
-      <input type="number" step="any" name="kL" value="{{ form['kL'] }}" aria-label="kL">
-      <input type="number" step="any" name="kC" value="{{ form['kC'] }}" aria-label="kC">
-      <input type="number" step="any" name="kH" value="{{ form['kH'] }}" aria-label="kH">
-    </div>
-    <label for="max_delta_e">Max &Delta;E cap (optional)</label>
-    <input type="number" step="any" id="max_delta_e" name="max_delta_e" value="{{ form['max_delta_e'] }}" placeholder="blank = no cap">
+
+    <details class="advanced" {% if advanced_open['harmony'] %}open{% endif %}>
+      <summary>Advanced settings {% if advanced_open['harmony'] %}<span class="changed">(changed)</span>{% endif %}</summary>
+
+      <label>Search effort</label>
+      <div class="pair">
+        <div><label for="generations">Rounds</label>
+          <input type="number" min="0" id="generations" name="generations" value="{{ form['generations'] }}"></div>
+        <div><label for="population_size">Candidates per round</label>
+          <input type="number" min="3" id="population_size" name="population_size" value="{{ form['population_size'] }}"></div>
+      </div>
+      <div class="hint">Settings for the genetic algorithm that rearranges the colors. Higher = more thorough but slower.</div>
+
+      <label>Color difference weights</label>
+      <div class="triple">
+        <div><label for="kL">Lightness</label><input type="number" step="any" id="kL" name="kL" value="{{ form['kL'] }}"></div>
+        <div><label for="kC">Chroma</label><input type="number" step="any" id="kC" name="kC" value="{{ form['kC'] }}"></div>
+        <div><label for="kH">Hue</label><input type="number" step="any" id="kH" name="kH" value="{{ form['kH'] }}"></div>
+      </div>
+      <div class="hint">Tuning for the &Delta;E (CIEDE2000) color difference formula. A <em>higher</em> number makes that kind of difference count <em>less</em>. All 1 = the standard formula; the defaults are tuned for screens.</div>
+
+      <label for="max_delta_e">Max color difference (optional)</label>
+      <input type="number" step="any" min="0" id="max_delta_e" name="max_delta_e" value="{{ form['max_delta_e'] }}" placeholder="blank = no limit">
+      <div class="hint">Any two colors more different than this count as "clearly different", so very different pairs don't outweigh everything else.</div>
+    </details>
   </fieldset>
 
-  <fieldset>
-    <legend>Display</legend>
-    <label class="check"><input type="checkbox" name="grayscale" {% if form['grayscale'] == 'on' %}checked{% endif %}> Also show grayscale versions</label>
-  </fieldset>
+  <label class="check" style="margin: 0 0 14px"><input type="checkbox" name="grayscale" {% if form['grayscale'] == 'on' %}checked{% endif %}>
+    <span>Also show grayscale versions<small>Check how the pies look when printed in black and white.</small></span></label>
 
-  <button type="submit">Run</button>
+  <div class="actions">
+    <button type="submit" id="run">Run</button>
+    <a href="/">Reset to defaults</a>
+  </div>
+  <div class="hint run-note" id="run_note" hidden>Working&hellip; this can take a few seconds.</div>
 </form>
 
-<main>
-  {% if error %}<div class="msg error">{{ error }}</div>{% endif %}
+<main id="results">
+  {% if error %}<div class="msg error" role="alert">{{ error }}</div>{% endif %}
   {% if warning %}<div class="msg warn">{{ warning }}</div>{% endif %}
 
   {% if result %}
-  {% macro pie_card(pie) %}
+  {% macro pie_card(pie, badge=None) %}
     <div class="card{% if pie.highlight %} best{% endif %}">
+      {% if pie.highlight and badge %}<span class="badge">{{ badge }}</span>{% endif %}
       <h3>{{ pie.title }}</h3>
       {% if pie.note %}<p class="note">{{ pie.note }}</p>{% endif %}
       <img src="data:image/png;base64,{{ pie.image }}" alt="{{ pie.title }} pie chart">
       {% if pie.gray_image %}<img src="data:image/png;base64,{{ pie.gray_image }}" alt="{{ pie.title }} in grayscale">{% endif %}
       <dl class="metrics">
-        <dt>Min touching &Delta;E</dt><dd>{{ '%.1f' % pie.min_delta_e }}</dd>
-        <dt>Mean harmony</dt><dd>{{ '%.3f' % pie.harmony }}</dd>
+        <dt title="Smallest color difference between two touching slices. Higher = easier to tell apart.">Min touching &Delta;E</dt><dd>{{ '%.1f' % pie.min_delta_e }}</dd>
+        <dt title="Average harmony score of touching slices. Higher = looks better together.">Mean harmony</dt><dd>{{ '%.3f' % pie.harmony }}</dd>
         {% for label, value in pie.extra %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}
         {% if pie.seconds is not none %}<dt>Time</dt><dd>{{ '%.2f' % pie.seconds }} s</dd>{% endif %}
       </dl>
-      <div class="strip">{% for s in pie.slices %}<div style="background:{{ s.color }}; flex:{{ s.percent }}"></div>{% endfor %}</div>
+      <div class="strip" aria-hidden="true">{% for s in pie.slices %}<div style="background:{{ s.color }}; flex:{{ s.percent }}"></div>{% endfor %}</div>
       <details>
         <summary>Slice colors</summary>
         <table>{% for s in pie.slices %}
-          <tr><td>{{ loop.index0 }}</td><td><span class="dot" style="background:{{ s.color }}"></span><code>{{ s.color }}</code></td><td>{{ s.name }}</td><td>{{ '%.1f' % s.percent }}%</td></tr>
+          <tr><td>{{ loop.index }}</td><td><span class="dot" style="background:{{ s.color }}"></span><code>{{ s.color }}</code></td><td>{{ s.name }}</td><td>{{ '%.1f' % s.percent }}%</td></tr>
         {% endfor %}</table>
       </details>
     </div>
   {% endmacro %}
 
-  <h2>3. Selected colors</h2>
+  <h2>Chosen colors</h2>
   <p class="sub">In the order they were picked ({{ result.seed_label }}, {{ '%.2f' % result.choose_seconds }} s).
+    {% if result.random_seed is not none %}<span id="keep_seed_text"><button type="button" class="link" id="keep_seed" data-seed="{{ result.random_seed }}">Keep this seed</button> to get the same colors next run.</span>{% endif %}
     {% if result.palette | selectattr('kept', 'false') | list %}Faded colors were dropped for being too similar to the others.{% endif %}</p>
   <div class="swatches">
     {% for c in result.palette %}
@@ -167,35 +260,76 @@
     {% endfor %}
   </div>
   {% set ps = result.palette_stats %}
-  <p class="stats">Palette min &Delta;E {{ '%.1f' % ps.min_delta_e }} &middot; mean &Delta;E {{ '%.1f' % ps.mean_delta_e }} &middot; mean pair preference {{ '%.2f' % ps.mean_pair_preference }} (unweighted &Delta;E, across every pair of colors, not just touching slices)</p>
-
-  <h2>4. Before optimization</h2>
-  <p class="sub">The initial order, then the order after step 1 (graph matching) and before the genetic algorithm.</p>
-  <div class="pies">
-    {% for pie in result.baseline %}{{ pie_card(pie) }}{% endfor %}
-  </div>
+  <p class="stats">Across every pair of colors (not just touching slices): smallest &Delta;E {{ '%.1f' % ps.min_delta_e }} &middot; mean &Delta;E {{ '%.1f' % ps.mean_delta_e }} &middot; mean pair preference {{ '%.2f' % ps.mean_pair_preference }}. &Delta;E measures how different two colors look; above about 10 is clearly different.</p>
 
   {% if form['step2_mode'] == 'optimal' %}
-  <h2>5. Location optimized (step 2: optimal, with both extremes)</h2>
-  <p class="sub">Step 2 maximizes contrast + &lambda;&middot;harmony over touching slices (contrast = &Delta;E&middot;min(size), harmony = harmony score&middot;(size sum)) and never lets the min touching &Delta;E drop below step 1's.
-    Left: &lambda; = 0 (most contrast). Right: &lambda; &rarr; &infin; (most harmony). Middle, outlined: the optimal balance, with &lambda; picked so both terms count equally once each is scaled between the two extremes.</p>
-  {% else %}
-  <h2>5. Location optimized (step 2, one per harmony weight)</h2>
-  <p class="sub">Each pie maximizes &Delta;E&middot;min(size) + &lambda;&middot;harmony&middot;(size sum) over touching slices, and never lets the min touching &Delta;E drop below step 1's.
-    The step-2 score depends on &lambda;, so compare scores within a card, not across cards. The outlined pie has the highest mean harmony.</p>
-  {% endif %}
+  <h2>Final placement</h2>
+  <p class="sub">Left: most contrast between touching slices. Right: most harmony that keeps the same smallest contrast. Middle (outlined): the best balance of the two.
+    Contrast counts color difference &times; the smaller slice's size; harmony counts the harmony score &times; both slices' sizes.</p>
   <div class="pies">
-    {% for pie in result.optimized %}{{ pie_card(pie) }}{% endfor %}
+    {% for pie in result.optimized %}{{ pie_card(pie, 'Recommended') }}{% endfor %}
+  </div>
+  {% else %}
+  <h2>Final placement, by harmony level</h2>
+  <p class="sub">Each pie was rearranged for a different harmony level, never making touching slices harder to tell apart than the starting point. The outlined pie has the highest mean harmony.
+    The step-2 score depends on the harmony level, so only compare it within one card.</p>
+  <div class="pies">
+    {% for pie in result.optimized %}{{ pie_card(pie, 'Most harmonious') }}{% endfor %}
+  </div>
+  {% endif %}
+
+  <h2>Starting point</h2>
+  <p class="sub">For comparison: the colors in the order they were picked, and after the first placement step (graph matching), which only maximizes the smallest contrast between touching slices.</p>
+  <div class="pies">
+    {% for pie in result.baseline %}{{ pie_card(pie) }}{% endfor %}
   </div>
   {% endif %}
 </main>
 </div>
 <script>
-  // show the harmony weights box only while "Compare harmony weights" is selected
+  // show the harmony levels box only while "Compare harmony levels" is selected
   const weightsBox = document.getElementById("harmony_weights_box");
   for (const radio of document.querySelectorAll('input[name="step2_mode"]')) {
     radio.addEventListener("change", () => { weightsBox.hidden = radio.value !== "compare"; });
   }
+
+  // live number next to each slider
+  for (const id of ["distance_weight", "preference_weight"]) {
+    const slider = document.getElementById(id), out = document.getElementById(id + "_out");
+    const show = () => { out.textContent = Number(slider.value).toFixed(1); };
+    slider.addEventListener("input", show);
+    show();
+  }
+
+  // "Keep this seed": put the random seed into the Seed box so the next run repeats it
+  const keepSeed = document.getElementById("keep_seed");
+  if (keepSeed) {
+    keepSeed.addEventListener("click", () => {
+      const seedBox = document.getElementById("seed");
+      seedBox.value = keepSeed.dataset.seed;
+      seedBox.closest("details").open = true;
+      seedBox.focus();
+      document.getElementById("keep_seed_text").textContent = "Seed " + keepSeed.dataset.seed + " kept: press Run.";
+    });
+  }
+
+  // while the server works, show that something is happening
+  const form = document.getElementById("settings");
+  form.addEventListener("submit", () => {
+    const run = document.getElementById("run");
+    run.disabled = true;
+    run.textContent = "Running…";
+    document.getElementById("run_note").hidden = false;
+    document.getElementById("results").classList.add("busy");
+  });
+  // the back button can restore the page from cache with the busy state still on
+  window.addEventListener("pageshow", () => {
+    const run = document.getElementById("run");
+    run.disabled = false;
+    run.textContent = "Run";
+    document.getElementById("run_note").hidden = true;
+    document.getElementById("results").classList.remove("busy");
+  });
 </script>
 </body>
 </html>

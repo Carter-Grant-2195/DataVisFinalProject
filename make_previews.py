@@ -32,7 +32,9 @@ REPO_FOLDER = os.path.dirname(os.path.abspath(__file__))
 PREVIEW_HARMONY_WEIGHTS = (0, 5, 10)
 DEFAULT_SLICES = 6
 DEFAULT_EXTRA_COLORS = 2  # extra-colors page: picks n + 2 colors (8 for the default 6 slices)
-TABLEAU_10 = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",
+# matplotlib's tab10 (= D3 category10, the "classic" Tableau colors). Tableau's current default
+# is a different palette; compare_palettes.py benchmarks both.
+TAB10 = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",
               "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf"]
 
 
@@ -40,8 +42,8 @@ TABLEAU_10 = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",
 # Sample palettes (shared by every page)
 # ---------------------------------------------------------------------------
 def sample_palettes(n):
-    """Returns [(name, colors)]: Tableau-10, five random seeds, and three seed-color weightings."""
-    samples = [("Tableau-10 (reference)", TABLEAU_10[:n])]
+    """Returns [(name, colors)]: tab10, five random seeds, and three seed-color weightings."""
+    samples = [("tab10 / D3 (matplotlib default, reference)", TAB10[:n])]
     for s in range(5):
         samples.append((f"Default weights, random_seed={s}", cc.choose_colors(n, random_seed=s)))
     samples.append(("Seed #1f77b4, distance only",
