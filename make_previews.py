@@ -7,7 +7,7 @@ How to run (from the repo folder):
     python make_previews.py --values 40 25 15 10 6 4     # unequal slices (location pages)
     python make_previews.py --extra 3                    # extra-colors page picks 3 more than it uses
 
-Pages (all use the same sample palettes, see sample_palettes):
+Pages, written to the comparisons folder (all use the same sample palettes, see sample_palettes):
     color_preview.html                  each palette's swatches, an equal-slice pie, and palette stats
     color_location_preview.html         the same palettes placed around the pie: in the order picked,
                                         after step 1 (before step 2), and after step 2 at each
@@ -26,6 +26,7 @@ import color_choice as cc
 import color_location as cl
 
 REPO_FOLDER = os.path.dirname(os.path.abspath(__file__))
+OUTPUT_FOLDER = os.path.join(REPO_FOLDER, "comparisons")  # where the preview pages are written
 
 # Harmony weights shown on the location pages (weight 1 gave the same pies as 0 for these palettes;
 # the web app compares color_location.COMPARE_HARMONY_WEIGHTS instead)
@@ -244,8 +245,9 @@ def main():
              sample_palettes(n_slices + args.extra), values, path,
              f"Color location preview: {n_slices + args.extra} colors picked, {n_slices} used")),
     ]
+    os.makedirs(OUTPUT_FOLDER, exist_ok=True)
     for filename, write in pages:
-        path = os.path.join(REPO_FOLDER, filename)
+        path = os.path.join(OUTPUT_FOLDER, filename)
         write(path)
         print(f"Written: {path}")
         if not args.no_open:
