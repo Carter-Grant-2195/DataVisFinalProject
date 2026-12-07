@@ -47,8 +47,8 @@ higher = nicer). Every setting is saved in the URL, so you can bookmark or share
 
 This tests our method against popular default palettes (Tableau 10, matplotlib, ColorBrewer,
 Plotly, ggplot2) and a random baseline on 100 pie charts. It writes a plain-language report,
-`compare_report.html`, and the raw data, `compare_results.csv`. It takes about 6 minutes;
-`--quick` gives a 1-minute check, and `--from-csv` rebuilds the report without rerunning.
+`comparisons/compare_report.html`, and the raw data, `comparisons/compare_results.csv`. It takes roughly 3 to 6 minutes;
+`--quick` gives a check in under a minute, and `--from-csv` rebuilds the report without rerunning.
 
 In the latest run, our method had the most contrast between neighboring slices of all 20
 palette-and-placement combinations (ΔE 29.1, vs. 17.0 for Tableau 10). It ranked 5th of 20 for
@@ -66,6 +66,7 @@ colors.
 | `chart.py` | Draws pie charts |
 | `compare_palettes.py` | The comparison benchmark and its report |
 | `make_previews.py` | Writes the `*_preview.html` sample pages |
+| `comparisons/` | Generated pages: the benchmark report and data, and the preview pages |
 
 `color_choice.py`, `color_location.py` and `chart.py` also run on their own from the command line,
 for example `python color_location.py 6 --random-seed 1`. They can also be imported from Python:

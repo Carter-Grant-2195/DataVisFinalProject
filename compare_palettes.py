@@ -6,7 +6,7 @@ How to run (from the repo folder):
     python compare_palettes.py --trials 50 --slices 4 6 8 --no-open
     python compare_palettes.py --from-csv      # rebuild the report from the last run's CSV (no rerun)
 
-Writes:
+Writes (in the comparisons folder):
     compare_report.html   plain-language findings, charts and tables (open in a browser, no server needed)
     compare_results.csv   one row per (chart, palette, placement) with every metric, for your own analysis
 
@@ -51,6 +51,7 @@ import color_location as cl
 from make_previews import pie_svg
 
 REPO_FOLDER = os.path.dirname(os.path.abspath(__file__))
+OUTPUT_FOLDER = os.path.join(REPO_FOLDER, "comparisons")  # where the report and CSV are written
 REPORT_FILE = "compare_report.html"
 CSV_FILE = "compare_results.csv"
 
@@ -754,7 +755,8 @@ def main():
                         help=f"rebuild the report from {CSV_FILE} without running the benchmark again")
     parser.add_argument("--no-open", action="store_true", help="don't open the report in a browser")
     args = parser.parse_args()
-    csv_path, report_path = os.path.join(REPO_FOLDER, CSV_FILE), os.path.join(REPO_FOLDER, REPORT_FILE)
+    os.makedirs(OUTPUT_FOLDER, exist_ok=True)
+    csv_path, report_path = os.path.join(OUTPUT_FOLDER, CSV_FILE), os.path.join(OUTPUT_FOLDER, REPORT_FILE)
 
     if args.from_csv:
         rows = read_csv(csv_path)

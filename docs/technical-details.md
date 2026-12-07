@@ -160,13 +160,13 @@ median and worst of 3 palettes (2 palettes for 13 and 14 slices).
 
 ## Palette comparison (benchmark)
 
-    python compare_palettes.py            # full run: slices 4-8, equal + random sizes, 10 charts each (2-4 min)
-    python compare_palettes.py --quick    # small run to check it works (~1 minute)
+    python compare_palettes.py            # full run: slices 4-8, equal + random sizes, 10 charts each (roughly 3 to 6 minutes)
+    python compare_palettes.py --quick    # small run to check it works (under a minute)
     python compare_palettes.py --trials 50 --slices 4 6 8 --seed 1 --no-open
     python compare_palettes.py --from-csv  # rebuild the report from the last CSV, no rerun
 
-Writes `compare_report.html` (plain-language findings, a simple "at a glance" table and charts, with
-detailed statistics in a collapsed section; opens in a browser) and `compare_results.csv`
+Writes `comparisons/compare_report.html` (plain-language findings, a simple "at a glance" table and charts, with
+detailed statistics in a collapsed section; opens in a browser) and `comparisons/compare_results.csv`
 (one row per chart × palette × placement, for your own analysis).
 
 **What it compares.** Each palette is scored with its colors in their **original order**
@@ -207,7 +207,7 @@ prints each chart as it finishes, and Ctrl+C stops early but still writes the re
     python make_previews.py --values 40 25 15 10 6 4     # unequal slices (location pages)
     python make_previews.py --extra 3                    # extra page picks 3 more than it uses
 
-All three pages use the same sample palettes: tab10 (matplotlib's default), five random seeds, and three
+The pages are written to the `comparisons` folder. All three use the same sample palettes: tab10 (matplotlib's default), five random seeds, and three
 seed-color weightings (`sample_palettes` in `make_previews.py`). Writing all three takes about
 15 seconds.
 
